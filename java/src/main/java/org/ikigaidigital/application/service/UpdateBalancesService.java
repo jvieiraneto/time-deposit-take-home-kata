@@ -1,0 +1,47 @@
+package org.ikigaidigital.application.service;
+
+import static java.util.stream.Collectors.toMap;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import org.ikigaidigital.TimeDeposit;
+import org.ikigaidigital.TimeDepositCalculator;
+import org.ikigaidigital.domain.model.TimeDepositDetails;
+import org.ikigaidigital.domain.port.in.UpdateBalancesUseCase;
+import org.ikigaidigital.domain.port.out.TimeDepositRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+public class UpdateBalancesService implements UpdateBalancesUseCase {
+
+    private final TimeDepositRepository repository;
+    private final TimeDepositCalculator calculator;
+
+    public UpdateBalancesService(TimeDepositRepository repository, TimeDepositCalculator calculator) {
+        this.repository = repository;
+        this.calculator = calculator;
+    }
+
+    @Override
+    @Transactional
+    public void updateAllBalances() {
+        List<TimeDeposit> deposits = repository.findAll().stream()
+                .map(UpdateBalancesService::toLegacy)
+                .toList();
+        calculator.updateBalance(deposits);
+        repository.updateBalances(deposits.stream()
+                .collect(toMap(TimeDeposit::getId, deposit -> toMoney(deposit.getBalance()))));
+    }
+
+    // The legacy calculator works on double balances; NUMERIC(15, 2) values convert to the nearest double.
+    private static TimeDeposit toLegacy(TimeDepositDetails deposit) {
+        return new TimeDeposit(deposit.id(), deposit.planType(), deposit.balance().doubleValue(), deposit.days());
+    }
+
+    // The calculator adds interest rounded to cents to a double, so the sum carries binary noise (1000.10 + 0.83 is
+    // 1000.9300000000001). For any balance NUMERIC(15, 2) holds the noise is far below half a cent, so rounding to
+    // cents gives back the exact decimal sum.
+    private static BigDecimal toMoney(double balance) {
+        return BigDecimal.valueOf(balance).setScale(2, RoundingMode.HALF_UP);
+    }
+}

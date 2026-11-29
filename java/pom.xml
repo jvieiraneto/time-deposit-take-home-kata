@@ -172,6 +172,7 @@
                     <targetClasses>
                         <param>org.ikigaidigital.TimeDeposit*</param>
                         <param>org.ikigaidigital.domain.*</param>
+                        <param>org.ikigaidigital.application.*</param>
                     </targetClasses>
                     <targetTests>
                         <param>org.ikigaidigital.*Test</param>

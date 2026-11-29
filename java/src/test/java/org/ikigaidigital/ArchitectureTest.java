@@ -23,6 +23,17 @@ class ArchitectureTest {
     }
 
     @Test
+    void application_dependsOnlyOnTheDomainAndTheLegacyClasses() {
+        classes().that().resideInAPackage("org.ikigaidigital.application..")
+                .should().onlyDependOnClassesThat(
+                        resideInAnyPackage("org.ikigaidigital.application..", "org.ikigaidigital.domain..", "java..",
+                                // @Transactional, with the enums of its attributes
+                                "org.springframework.transaction.annotation..")
+                                .or(belongToAnyOf(TimeDeposit.class, TimeDepositCalculator.class)))
+                .check(PRODUCTION_CLASSES);
+    }
+
+    @Test
     void persistenceEntitiesAndMappers_stayInsideTheAdapter() {
         classes().that().resideInAnyPackage(
                         "org.ikigaidigital.adapter.out.persistence.entity..",

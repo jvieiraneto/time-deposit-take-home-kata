@@ -44,7 +44,7 @@ Base package `org.ikigaidigital`.
 
 Dependency rules, enforced by ArchUnit tests:
 - `domain` depends on nothing outside the JDK; the root legacy classes depend only on `domain`.
-- `application` depends only on `domain`; the one Spring import allowed there is `@Transactional`. Beans are declared in `infrastructure.config`, not with `@Service`.
+- `application` depends only on `domain` and the legacy classes; the one Spring import allowed there is `@Transactional`. Beans are declared in `infrastructure.config`, not with `@Service`.
 - Adapters never depend on each other.
 
 Money: `BigDecimal` at the persistence and API boundaries; convert to `Double` only to call the legacy calculator. The conversion back to `BigDecimal` lives in one place, is tested, and its rounding is justified in a comment.
