@@ -6,7 +6,7 @@ Delivery phases, in order. Each phase is planned and executed in small, test-fir
 |---|---|---|
 | 1 | Safety net | ✅ |
 | 2 | Build and quality gates | ✅ |
-| 3 | Interest refactor | 🔲 |
+| 3 | Interest refactor | ✅ |
 | 4 | Persistence | 🔲 |
 | 5 | API | 🔲 |
 | 6 | CI and delivery | 🔲 |
@@ -26,17 +26,17 @@ Move to the target build without touching production code.
 ## 3. Interest refactor
 Make interest rules extensible while `TimeDeposit` and the `updateBalance` signature and behaviour stay as they are.
 - One interest policy per plan (Strategy), a zero-interest policy for unknown plan types, a policy registry, and the calculator as a facade that keeps the rounding.
-- The 30-day grace rule applied per policy (the README scopes it to the existing plans).
-- ArchUnit rules keeping the domain free of framework dependencies.
+- The 30-day grace period stays in the calculator, checked before the plan type is read as the original did; a plan with another grace period would move it into the policies.
 - Once the refactor is proven, remove the oracle in its own commit: it freezes the old behaviour, and new requirements are expected to change it.
-- **Open decisions:** how the registry resolves a plan type while keeping the null plan type behaviour pinned in Phase 1.
 - **Done when:** Phase 1 tests pass unchanged, PIT reports no unjustified survivor, and a new plan means one new policy class plus its registration.
 
 ## 4. Persistence
 Store time deposits and withdrawals in PostgreSQL.
 - Flyway schema for `timeDeposits` and `withdrawals` as defined in the README; docker-compose for the local database; demo data for the local profile only.
 - Domain read model (a deposit with its withdrawals), output ports, JPA entities, repositories and adapters.
+- `NOT NULL` on every required column (README), so invalid rows, such as a null plan type or balance, never reach the calculator, which keeps the original behaviour for them.
 - Integration tests (`*IT`, failsafe) on Testcontainers PostgreSQL, included in the coverage gate.
+- ArchUnit rules for the hexagonal layering: the domain free of framework dependencies, adapters independent of each other.
 - **Open decisions:** table and column naming in PostgreSQL, precision and scale of amounts, the conversion between the legacy `Double` and `BigDecimal`, batching for the update of all balances, loading withdrawals without N+1 queries.
 - **Done when:** the adapters are covered by integration tests against a real database.
 
