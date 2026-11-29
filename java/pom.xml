@@ -122,6 +122,7 @@
                 <configuration>
                     <targetClasses>
                         <param>org.ikigaidigital.TimeDeposit*</param>
+                        <param>org.ikigaidigital.domain.*</param>
                     </targetClasses>
                     <targetTests>
                         <param>org.ikigaidigital.*Test</param>

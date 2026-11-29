@@ -34,7 +34,7 @@ Java 17 (the version reviewers are guaranteed to have; compiled with `maven.comp
 ## Architecture: Hexagonal
 Base package `org.ikigaidigital`.
 - Root package: `TimeDeposit` and `TimeDepositCalculator` stay here (moving them is a breaking change). They are the shared legacy domain; the calculator becomes a facade delegating to interest policies.
-- `domain.interest`: Strategy pattern, one policy per plan type, plus a registry (Open/Closed). Unknown plan types resolve to a zero-interest policy (Null Object). Each policy keeps the legacy expression exactly; the rounding stays in one place in the calculator. The 30-day grace rule is applied per policy, not hard-coded in the facade: the README scopes it to "existing plans", so a future plan may not have it.
+- `domain.interest`: Strategy pattern, one policy per plan type, plus a registry (Open/Closed). Unknown plan types resolve to a zero-interest policy (Null Object). Each policy keeps the legacy expression exactly and takes `(balance, days)`, so `domain` never depends on the root package; the rounding stays in one place in the calculator. The 30-day grace period is checked in the calculator before the plan type is read, as the original did (pinned by the null plan type tests); a future plan with another grace period moves that check into the policies.
 - `domain.model`: read model for the GET (a deposit with its withdrawals), since `TimeDeposit` cannot gain fields.
 - `domain.port.in`: use case interfaces. `domain.port.out`: repository interfaces.
 - `application.service`: implements `domain.port.in` using `domain.port.out`.
@@ -43,7 +43,7 @@ Base package `org.ikigaidigital`.
 - `infrastructure.config`: Spring bean wiring.
 
 Dependency rules, enforced by ArchUnit tests:
-- `domain` and the root legacy classes depend on nothing outside the JDK.
+- `domain` depends on nothing outside the JDK; the root legacy classes depend only on `domain`.
 - `application` depends only on `domain`; the one Spring import allowed there is `@Transactional`. Beans are declared in `infrastructure.config`, not with `@Service`.
 - Adapters never depend on each other.
 
