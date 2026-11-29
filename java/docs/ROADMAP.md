@@ -7,7 +7,7 @@ Delivery phases, in order. Each phase is planned and executed in small, test-fir
 | 1 | Safety net | ✅ |
 | 2 | Build and quality gates | ✅ |
 | 3 | Interest refactor | ✅ |
-| 4 | Persistence | 🔲 |
+| 4 | Persistence | ✅ |
 | 5 | API | 🔲 |
 | 6 | CI and delivery | 🔲 |
 
@@ -32,17 +32,18 @@ Make interest rules extensible while `TimeDeposit` and the `updateBalance` signa
 
 ## 4. Persistence
 Store time deposits and withdrawals in PostgreSQL.
-- Flyway schema for `timeDeposits` and `withdrawals` as defined in the README; docker-compose for the local database; demo data for the local profile only.
-- Domain read model (a deposit with its withdrawals), output ports, JPA entities, repositories and adapters.
+- Flyway schema for the README tables in PostgreSQL's snake_case (`time_deposits`, `withdrawals`); docker-compose and demo data for the local profile only.
+- Domain read model (a deposit with its withdrawals) and output port; a JPA adapter with its entities and an entity-to-domain mapper.
 - `NOT NULL` on every required column (README), so invalid rows, such as a null plan type or balance, never reach the calculator, which keeps the original behaviour for them.
 - Integration tests (`*IT`, failsafe) on Testcontainers PostgreSQL, included in the coverage gate.
-- ArchUnit rules for the hexagonal layering: the domain free of framework dependencies, adapters independent of each other.
-- **Open decisions:** table and column naming in PostgreSQL, precision and scale of amounts, the conversion between the legacy `Double` and `BigDecimal`, batching for the update of all balances, loading withdrawals without N+1 queries.
+- ArchUnit rules: the domain depends only on the JDK, the legacy classes only on the domain, and the JPA entities and mappers stay inside the persistence adapter.
+- **Decisions:** amounts are `NUMERIC(15, 2)` (what a `double` holds exactly); one join-fetch query loads deposits and withdrawals; balance updates go out in JDBC batches; ids are not generated, since the API never creates rows; the `Double`/`BigDecimal` conversion is done once, in the Phase 5 service.
 - **Done when:** the adapters are covered by integration tests against a real database.
 
 ## 5. API
 Expose exactly two endpoints: retrieve all time deposits, and update all balances.
-- Use case ports and application services (the update runs in one transaction).
+- Use case ports and application services (the update runs in one transaction, converting `BigDecimal` to the legacy `Double` and back in one place).
+- ArchUnit: the application depends only on the domain and the legacy classes; adapters independent of each other.
 - Controllers and response records documented with springdoc; the contract committed as `docs/openapi.yaml`, guarded by a snapshot test.
 - End-to-end integration tests for both endpoints.
 - **Open decisions:** verb, path and response of the update endpoint; pagination of the GET; JSON shape of `withdrawals`.
