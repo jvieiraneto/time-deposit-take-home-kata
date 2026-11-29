@@ -10,11 +10,15 @@ import org.ikigaidigital.TimeDepositCalculator;
 import org.ikigaidigital.domain.model.TimeDepositDetails;
 import org.ikigaidigital.domain.port.in.UpdateBalancesUseCase;
 import org.ikigaidigital.domain.port.out.TimeDepositRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UpdateBalancesService implements UpdateBalancesUseCase {
+
+    private static final Logger log = LoggerFactory.getLogger(UpdateBalancesService.class);
 
     private final TimeDepositRepository repository;
     private final TimeDepositCalculator calculator;
@@ -33,6 +37,7 @@ public class UpdateBalancesService implements UpdateBalancesUseCase {
         calculator.updateBalance(deposits);
         repository.updateBalances(deposits.stream()
                 .collect(toMap(TimeDeposit::getId, deposit -> toMoney(deposit.getBalance()))));
+        log.info("Applied one month of interest to {} time deposits", deposits.size());
     }
 
     // The legacy calculator works on double balances; NUMERIC(15, 2) values convert to the nearest double.

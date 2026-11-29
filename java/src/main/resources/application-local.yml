@@ -1,8 +1,0 @@
-# Local run: the PostgreSQL from compose.yaml, plus demo data so both endpoints have something to show.
-spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/time_deposits
-    username: time_deposits
-    password: time_deposits
-  flyway:
-    locations: classpath:db/migration,classpath:db/demo

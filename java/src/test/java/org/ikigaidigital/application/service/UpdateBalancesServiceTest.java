@@ -11,8 +11,11 @@ import org.ikigaidigital.TimeDepositCalculator;
 import org.ikigaidigital.domain.model.TimeDepositDetails;
 import org.ikigaidigital.domain.model.Withdrawal;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 class UpdateBalancesServiceTest {
 
@@ -94,6 +97,16 @@ class UpdateBalancesServiceTest {
         service.updateAllBalances();
 
         assertThat(repository.balanceOf(1)).isEqualTo(new BigDecimal("1001.66"));
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void updateAllBalances_logsHowManyDepositsItUpdated(CapturedOutput output) {
+        repository.store(deposit(1, "basic", "1000.00", 31), deposit(2, "gold", "1000.00", 31));
+
+        service.updateAllBalances();
+
+        assertThat(output).contains("Applied one month of interest to 2 time deposits");
     }
 
     @Test
