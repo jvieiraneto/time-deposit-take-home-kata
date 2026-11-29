@@ -40,11 +40,11 @@ Base package `org.ikigaidigital`.
 - `application.service`: implements `domain.port.in` using `domain.port.out`.
 - `adapter.in.web`: controllers and request/response records; they call `domain.port.in` only.
 - `adapter.out.persistence`: the adapters implementing `domain.port.out` (Spring components) and their Spring Data repositories, package-private; `entity` holds the JPA entities and `mapper` the entity-to-domain conversion. Those two are public only because Java has no sub-package visibility; ArchUnit keeps them inside the adapter.
-- `infrastructure.config`: Spring bean wiring.
+- `infrastructure.config`: Spring configuration for what cannot be annotated, such as the legacy calculator bean.
 
 Dependency rules, enforced by ArchUnit tests:
 - `domain` depends on nothing outside the JDK; the root legacy classes depend only on `domain`.
-- `application` depends only on `domain` and the legacy classes; the one Spring import allowed there is `@Transactional`. Beans are declared in `infrastructure.config`, not with `@Service`.
+- `domain` is the Spring-free core. `application` orchestrates it: it depends only on `domain` and the legacy classes, and the only Spring it uses is `@Service` and `@Transactional`.
 - Adapters never depend on each other.
 
 Money: `BigDecimal` at the persistence and API boundaries; convert to `Double` only to call the legacy calculator. The conversion back to `BigDecimal` lives in one place, is tested, and its rounding is justified in a comment.

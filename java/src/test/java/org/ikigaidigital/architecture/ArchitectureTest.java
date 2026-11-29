@@ -27,12 +27,12 @@ class ArchitectureTest {
     }
 
     @Test
-    void application_dependsOnlyOnTheDomainAndTheLegacyClasses() {
+    void application_dependsOnlyOnTheDomainTheLegacyClassesAndSpringAnnotations() {
         classes().that().resideInAPackage("org.ikigaidigital.application..")
                 .should().onlyDependOnClassesThat(
                         resideInAnyPackage("org.ikigaidigital.application..", "org.ikigaidigital.domain..", "java..",
-                                // @Transactional, with the enums of its attributes
-                                "org.springframework.transaction.annotation..")
+                                // @Service, and @Transactional with the enums of its attributes
+                                "org.springframework.stereotype..", "org.springframework.transaction.annotation..")
                                 .or(belongToAnyOf(TimeDeposit.class, TimeDepositCalculator.class)))
                 .check(PRODUCTION_CLASSES);
     }

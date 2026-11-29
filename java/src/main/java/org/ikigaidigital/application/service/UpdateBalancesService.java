@@ -10,8 +10,10 @@ import org.ikigaidigital.TimeDepositCalculator;
 import org.ikigaidigital.domain.model.TimeDepositDetails;
 import org.ikigaidigital.domain.port.in.UpdateBalancesUseCase;
 import org.ikigaidigital.domain.port.out.TimeDepositRepository;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Service
 public class UpdateBalancesService implements UpdateBalancesUseCase {
 
     private final TimeDepositRepository repository;
