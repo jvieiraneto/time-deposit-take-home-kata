@@ -4,7 +4,7 @@ Delivery phases, in order. Each phase is planned and executed in small, test-fir
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Safety net | 🔲 |
+| 1 | Safety net | ✅ |
 | 2 | Build and quality gates | 🔲 |
 | 3 | Interest refactor | 🔲 |
 | 4 | Persistence | 🔲 |
@@ -28,6 +28,7 @@ Make interest rules extensible while `TimeDeposit` and the `updateBalance` signa
 - One interest policy per plan (Strategy), a zero-interest policy for unknown plan types, a policy registry, and the calculator as a facade that keeps the rounding.
 - The 30-day grace rule applied per policy (the README scopes it to the existing plans).
 - ArchUnit rules keeping the domain free of framework dependencies.
+- Once the refactor is proven, remove the oracle in its own commit: it freezes the old behaviour, and new requirements are expected to change it.
 - **Open decisions:** how the registry resolves a plan type while keeping the null plan type behaviour pinned in Phase 1.
 - **Done when:** Phase 1 tests pass unchanged, PIT reports no unjustified survivor, and a new plan means one new policy class plus its registration.
 
