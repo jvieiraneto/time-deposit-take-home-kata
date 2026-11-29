@@ -5,7 +5,7 @@ Delivery phases, in order. Each phase is planned and executed in small, test-fir
 | # | Phase | Status |
 |---|---|---|
 | 1 | Safety net | ✅ |
-| 2 | Build and quality gates | 🔲 |
+| 2 | Build and quality gates | ✅ |
 | 3 | Interest refactor | 🔲 |
 | 4 | Persistence | 🔲 |
 | 5 | API | 🔲 |
@@ -20,7 +20,7 @@ Pin the current behaviour of `TimeDepositCalculator.updateBalance` before anythi
 ## 2. Build and quality gates
 Move to the target build without touching production code.
 - Maven Wrapper, Spring Boot 4.1 parent (starters are added in the phase that uses them), `maven.compiler.release=17`, `-Xlint:all -Werror`.
-- Surefire for `*Test`, failsafe for `*IT`; JaCoCo check at 100% line and branch coverage; PIT for the domain, application and legacy classes.
+- JaCoCo check at 100% line and branch coverage; PIT (STRONGER mutators, 100% threshold) on the legacy classes, extended to the domain and application in Phase 3. Both run in `./mvnw verify`.
 - **Done when:** the Phase 1 tests pass unchanged on the new build, and each gate fails the build when broken.
 
 ## 3. Interest refactor
@@ -36,7 +36,7 @@ Make interest rules extensible while `TimeDeposit` and the `updateBalance` signa
 Store time deposits and withdrawals in PostgreSQL.
 - Flyway schema for `timeDeposits` and `withdrawals` as defined in the README; docker-compose for the local database; demo data for the local profile only.
 - Domain read model (a deposit with its withdrawals), output ports, JPA entities, repositories and adapters.
-- Integration tests on Testcontainers PostgreSQL.
+- Integration tests (`*IT`, failsafe) on Testcontainers PostgreSQL, included in the coverage gate.
 - **Open decisions:** table and column naming in PostgreSQL, precision and scale of amounts, the conversion between the legacy `Double` and `BigDecimal`, batching for the update of all balances, loading withdrawals without N+1 queries.
 - **Done when:** the adapters are covered by integration tests against a real database.
 
@@ -49,7 +49,7 @@ Expose exactly two endpoints: retrieve all time deposits, and update all balance
 - **Done when:** both endpoints work end to end from Swagger UI and the contract test passes.
 
 ## 6. CI and delivery
-- GitHub Actions running `./mvnw verify` (tests, coverage gate) and PIT.
+- GitHub Actions running `./mvnw verify` (tests, coverage and mutation gates) on Java 17, the guaranteed version, and Java 25, the latest LTS.
 - `README.md`: how to run, how to call the endpoints from Swagger, assumptions, design decisions, quality gates and any justified exclusion, AI-assisted development.
 - A pointer to `java/README.md` in the root README; final code review and dead-code sweep.
 - **Done when:** CI is green on `main` and a fresh clone runs by following the README alone.
