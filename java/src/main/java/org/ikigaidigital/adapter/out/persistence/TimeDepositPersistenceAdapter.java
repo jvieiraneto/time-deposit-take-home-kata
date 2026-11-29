@@ -9,6 +9,10 @@ import org.ikigaidigital.domain.port.out.TimeDepositRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * The persistence adapter: implements the repository port with JPA, loading deposits and withdrawals in one query
+ * and writing balances in JDBC batches.
+ */
 @Component
 class TimeDepositPersistenceAdapter implements TimeDepositRepository {
 

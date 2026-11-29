@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** The REST adapter: the API's two endpoints, which call only the input ports. */
 @RestController
 @RequestMapping("/time-deposits")
 @Tag(name = "Time deposits")

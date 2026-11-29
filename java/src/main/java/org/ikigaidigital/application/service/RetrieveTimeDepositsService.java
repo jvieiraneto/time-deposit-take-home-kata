@@ -6,6 +6,7 @@ import org.ikigaidigital.domain.port.in.RetrieveTimeDepositsUseCase;
 import org.ikigaidigital.domain.port.out.TimeDepositRepository;
 import org.springframework.stereotype.Service;
 
+/** The read use case: every time deposit with its withdrawals, as the repository stores them. */
 @Service
 public class RetrieveTimeDepositsService implements RetrieveTimeDepositsUseCase {
 

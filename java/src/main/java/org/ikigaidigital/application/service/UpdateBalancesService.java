@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** The update use case: runs the legacy calculator over every stored time deposit. */
 @Service
 public class UpdateBalancesService implements UpdateBalancesUseCase {
 
@@ -28,6 +29,10 @@ public class UpdateBalancesService implements UpdateBalancesUseCase {
         this.calculator = calculator;
     }
 
+    /**
+     * Loads every deposit, converts it to the legacy {@link TimeDeposit}, lets {@link TimeDepositCalculator} add one
+     * month of interest, rounds each new balance to cents and writes them all back, in one transaction.
+     */
     @Override
     @Transactional
     public void updateAllBalances() {

@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
+/** Applies one month of interest to time deposits. A shared class: its API and behaviour must not change. */
 public class TimeDepositCalculator {
 
     // No interest in the first 30 days for every plan offered today (README). Checked before the plan type is read,
@@ -14,14 +15,20 @@ public class TimeDepositCalculator {
 
     private final InterestPolicies interestPolicies;
 
+    /** Calculates with the plans offered today ({@link InterestPolicies#standard()}). */
     public TimeDepositCalculator() {
         this(InterestPolicies.standard());
     }
 
+    /** Calculates with the given policies, for example to add a plan. */
     public TimeDepositCalculator(InterestPolicies interestPolicies) {
         this.interestPolicies = interestPolicies;
     }
 
+    /**
+     * Adds one month of interest, rounded half up to cents, to the balance of each deposit; {@code days} does not
+     * change. No plan earns interest in the first 30 days, and unknown plan types earn none.
+     */
     public void updateBalance(List<TimeDeposit> xs) {
         for (TimeDeposit deposit : xs) {
             deposit.setBalance(deposit.getBalance() + roundedToCents(monthlyInterest(deposit)));
