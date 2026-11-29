@@ -9,7 +9,7 @@ Delivery phases, in order. Each phase is planned and executed in small, test-fir
 | 3 | Interest refactor | ✅ |
 | 4 | Persistence | ✅ |
 | 5 | API | ✅ |
-| 6 | CI and delivery | 🔲 |
+| 6 | CI and delivery | ✅ |
 
 ## 1. Safety net
 Pin the current behaviour of `TimeDepositCalculator.updateBalance` before anything changes, on the original build.

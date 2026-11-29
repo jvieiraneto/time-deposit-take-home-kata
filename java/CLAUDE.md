@@ -38,14 +38,14 @@ Base package `org.ikigaidigital`.
 - `domain.model`: read model for the GET (a deposit with its withdrawals), since `TimeDeposit` cannot gain fields.
 - `domain.port.in`: use case interfaces. `domain.port.out`: repository interfaces.
 - `application.service`: implements `domain.port.in` using `domain.port.out`.
-- `adapter.in.web`: controllers and request/response records; they call `domain.port.in` only.
+- `adapter.in.web`: the controller, the response records (`response`) and `TimeDepositRestMapper` (`mapper`); it calls `domain.port.in` only.
 - `adapter.out.persistence`: the adapters implementing `domain.port.out` (Spring components) and their Spring Data repositories, package-private; `entity` holds the JPA entities and `mapper` the entity-to-domain conversion. Those two are public only because Java has no sub-package visibility; ArchUnit keeps them inside the adapter.
-- `infrastructure.config`: Spring configuration for what cannot be annotated, such as the legacy calculator bean.
+- `infrastructure.config`: the legacy calculator bean (the class cannot gain annotations) and the OpenAPI definition.
 
 Dependency rules, enforced by ArchUnit tests:
 - `domain` depends on nothing outside the JDK; the root legacy classes depend only on `domain`.
 - `domain` is the Spring-free core. `application` orchestrates it: it depends only on `domain` and the legacy classes, the only Spring it uses is `@Service` and `@Transactional`, and it logs through SLF4J.
-- Adapters never depend on each other.
+- Adapters never depend on each other, and the web adapter uses only the input ports.
 
 Money: `BigDecimal` at the persistence and API boundaries; convert to `Double` only to call the legacy calculator. The conversion back to `BigDecimal` lives in one place, is tested, and its rounding is justified in a comment.
 

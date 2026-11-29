@@ -22,14 +22,14 @@ docker compose up -d       # PostgreSQL
 
 **From IntelliJ:** open `java/pom.xml` as a project, start the database, and run `TimeDepositApplication`.
 
-**Stop:** Ctrl+C, then `docker compose down`.
+**Stop:** Ctrl+C, then `docker compose down -v`. The `-v` also removes the database volume, so the next start has the demo data at its starting balances; without it, the balances keep every update already applied.
 
 ## Call the endpoints from Swagger
 
 1. Open **http://localhost:8080/swagger-ui/index.html**.
 2. **GET /time-deposits → Try it out → Execute.** You get every time deposit with its withdrawals, ordered by id.
 3. **POST /time-deposits/balance-updates → Try it out → Execute.** The answer is `204 No Content`: one month of interest has been applied to every balance.
-4. Run the GET again. With the demo data:
+4. Run the GET again. With the demo data, after the first update from a fresh start:
    - basic, 31 days: 1000.00 → 1000.83;
    - student, 365 days: 2000.00 → 2005.00;
    - premium, 46 days: 5000.00 → 5020.83;
