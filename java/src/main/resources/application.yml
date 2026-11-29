@@ -10,3 +10,11 @@ spring:
         jdbc:
           # Updating every balance sends the UPDATE statements in batches, not one round trip each.
           batch_size: 50
+springdoc:
+  # Swagger UI and the contract are part of the delivery (see README).
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+  # Sorted keys keep docs/openapi.yaml stable, so the contract test compares like with like.
+  writer-with-order-by-keys: true

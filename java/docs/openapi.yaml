@@ -1,0 +1,86 @@
+openapi: 3.1.0
+info:
+  description: "XA Bank time deposits: retrieve them with their withdrawals, and apply\
+    \ the monthly interest to every balance."
+  title: Time Deposit API
+  version: "1.0"
+servers:
+- url: /
+paths:
+  /time-deposits:
+    get:
+      description: "Every time deposit with its withdrawals, ordered by id."
+      operationId: retrieveAll
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimeDepositResponse"
+          description: All time deposits
+      summary: Retrieve all time deposits
+      tags:
+      - Time deposits
+  /time-deposits/balance-updates:
+    post:
+      description: "Applies one month of interest to every time deposit, a twelfth\
+        \ of its plan's yearly rate: basic 1%, student 3% (none after one year), premium\
+        \ 5% (from day 46). No plan earns interest in the first 30 days, and other\
+        \ plans earn none. Interest is rounded to cents. Each call applies another\
+        \ month; days do not change."
+      operationId: updateAllBalances
+      responses:
+        "204":
+          description: Balances updated
+      summary: Update the balances of all time deposits
+      tags:
+      - Time deposits
+components:
+  schemas:
+    TimeDepositResponse:
+      type: object
+      description: A time deposit with its withdrawals
+      properties:
+        balance:
+          type: number
+          description: Current balance
+          example: 1000.83
+        days:
+          type: integer
+          format: int32
+          description: Days since the deposit was opened
+          example: 31
+        id:
+          type: integer
+          format: int32
+          description: Time deposit id
+          example: 2
+        planType:
+          type: string
+          description: "basic, student or premium; other plans earn no interest"
+          example: basic
+        withdrawals:
+          type: array
+          description: "Withdrawals from this deposit, ordered by id"
+          items:
+            $ref: "#/components/schemas/WithdrawalResponse"
+    WithdrawalResponse:
+      type: object
+      description: A withdrawal from a time deposit
+      properties:
+        amount:
+          type: number
+          description: Amount withdrawn
+          example: 100.5
+        date:
+          type: string
+          format: date
+          description: Date of the withdrawal
+          example: 2026-10-01
+        id:
+          type: integer
+          format: int32
+          description: Withdrawal id
+          example: 1
