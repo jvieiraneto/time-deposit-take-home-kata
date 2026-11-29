@@ -16,7 +16,7 @@ Take-home refactoring kata. `../README.md` (repo root) is the source of truth fo
    - each call applies one month of interest and does not change `days`; withdrawals play no part in the calculation
 3. Exactly TWO REST endpoints: retrieve all time deposits, and update all balances. No other endpoints. Swagger UI and `/v3/api-docs` are documentation tooling, not API endpoints. No Actuator.
 4. GET response fields: `id`, `planType`, `balance`, `days`, `withdrawals`.
-5. Tables and columns as in the README: `timeDeposits` (id, planType, days, balance) and `withdrawals` (id, timeDepositId FK, amount, date).
+5. Tables and columns as in the README, in PostgreSQL's snake_case: `time_deposits` (id, plan_type, days, balance) and `withdrawals` (id, time_deposit_id FK, amount, date), every column `NOT NULL`. Code and JSON keep the README's camelCase.
 6. Invalid-input and exception handling are not required. Do not add them.
 7. Every assumption → a short code comment where it applies + an entry in the "Assumptions" section of `README.md`.
 
