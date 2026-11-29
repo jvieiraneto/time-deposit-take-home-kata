@@ -67,7 +67,7 @@ No step is done without tests proportional to its risk. Write the test first (TD
   3. No `@Disabled` or skipped tests.
   4. Compiler runs with `-Xlint:all -Werror`.
 - Any exclusion from coverage or mutation (e.g. the Spring Boot `main` class) is listed with its technical reason in `README.md`. Never lower a gate silently.
-- Run commands from this folder: `./mvnw verify` (unit + IT + coverage), and the PIT command documented in `README.md`.
+- Run commands from this folder: `./mvnw verify` runs the tests and every gate (coverage, mutation); reports in `target/site/jacoco/` and `target/pit-reports/`.
 
 ## Workflow
 1. Plan each item before coding (endpoint behaviour, batching, pagination, table naming and similar decisions belong to that plan). Wait for my approval.
