@@ -10,11 +10,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
 
-// The test container replaces the local profile's datasource; the profile's extra Flyway location still applies.
-@DataJpaTest
-@ActiveProfiles("local")
+// The other tests leave the demo data out (src/test/resources/application.properties); this one puts it back, as
+// application.yml does.
+@DataJpaTest(properties = "spring.flyway.locations=classpath:db/migration,classpath:db/demo")
 @Import({PostgresTestConfiguration.class, TimeDepositPersistenceAdapter.class})
 class DemoDataIT {
 
@@ -22,7 +21,7 @@ class DemoDataIT {
     private TimeDepositPersistenceAdapter adapter;
 
     @Test
-    void localProfile_loadsADepositOnEachSideOfEveryInterestLimit() {
+    void demoData_holdsADepositOnEachSideOfEveryInterestLimit() {
         List<TimeDepositDetails> deposits = adapter.findAll();
 
         assertThat(deposits)

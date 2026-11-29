@@ -1,4 +1,12 @@
 spring:
+  # The PostgreSQL from compose.yaml, for running locally; a real environment sets SPRING_DATASOURCE_* instead.
+  datasource:
+    url: jdbc:postgresql://localhost:5432/time_deposits
+    username: time_deposits
+    password: time_deposits
+  flyway:
+    # Demo data (db/demo) so both endpoints have something to show; a real environment uses classpath:db/migration.
+    locations: classpath:db/migration,classpath:db/demo
   jpa:
     # The adapter loads deposits and withdrawals in one query, so nothing loads lazily while rendering JSON.
     open-in-view: false

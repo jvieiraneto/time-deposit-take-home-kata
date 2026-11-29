@@ -32,7 +32,7 @@ Make interest rules extensible while `TimeDeposit` and the `updateBalance` signa
 
 ## 4. Persistence
 Store time deposits and withdrawals in PostgreSQL.
-- Flyway schema for the README tables in PostgreSQL's snake_case (`time_deposits`, `withdrawals`); docker-compose and demo data for the local profile only.
+- Flyway schema for the README tables in PostgreSQL's snake_case (`time_deposits`, `withdrawals`); docker-compose for the local database, with demo data that the tests leave out.
 - Domain read model (a deposit with its withdrawals) and output port; a JPA adapter with its entities and an entity-to-domain mapper.
 - `NOT NULL` on every required column (README), so invalid rows, such as a null plan type or balance, never reach the calculator, which keeps the original behaviour for them.
 - Integration tests (`*IT`, failsafe) on Testcontainers PostgreSQL, included in the coverage gate.

@@ -1,5 +1,5 @@
--- Demo data for the local profile only: one deposit on each side of every interest limit. Repeatable: Flyway runs
--- it again when it changes, and rows already there are kept as they are.
+-- Demo data, loaded by default (application.yml) and left out by the tests: one deposit on each side of every
+-- interest limit. Repeatable: Flyway runs it again when it changes, and rows already there are kept as they are.
 INSERT INTO time_deposits (id, plan_type, days, balance) VALUES
     (1, 'basic',   30,  1000.00),
     (2, 'basic',   31,  1000.00),

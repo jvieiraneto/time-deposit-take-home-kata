@@ -1,4 +1,4 @@
-# PostgreSQL for running the application locally (profile "local"). The integration tests start their own.
+# PostgreSQL for running the application locally (see application.yml). The integration tests start their own.
 services:
   postgres:
     image: postgres:17-alpine
