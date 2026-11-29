@@ -1,0 +1,39 @@
+name: Java
+
+on:
+  push:
+    branches: [main]
+    paths: ['java/**', '.github/workflows/java.yml']
+  pull_request:
+    branches: [main]
+    paths: ['java/**', '.github/workflows/java.yml']
+
+jobs:
+  verify:
+    name: verify (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 17 is the version reviewers are guaranteed to have; 25 is the latest LTS.
+        java: ['17', '25']
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      # Unit and integration tests (Testcontainers uses the runner's Docker), coverage and mutation gates.
+      - run: ./mvnw -B verify
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-jdk-${{ matrix.java }}
+          path: |
+            java/target/site/jacoco/
+            java/target/pit-reports/
+          if-no-files-found: ignore
