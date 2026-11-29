@@ -57,7 +57,7 @@ Money: `BigDecimal` at the persistence and API boundaries; convert to `Double` o
 ## Testing and quality gates
 No step is done without tests proportional to its risk. Write the test first (TDD).
 - **Characterization first**, before any refactor, against the untouched legacy code: each plan; unknown plan; boundaries 30/31, 45/46, 365/366 days; the rounding cases (basic 18.00, 90.00, 126.00); several deposits in one list.
-- **Oracle test**: a verbatim copy of the original algorithm lives in test sources; a seeded randomized test compares it with the refactored calculator over thousands of inputs (plans, days, balances).
+- **Oracle for risky refactors**: while legacy code is being refactored, a verbatim copy of the original in test sources is compared with the new code over thousands of seeded random inputs; it is removed in its own commit once the refactor is proven, because it freezes the old behaviour.
 - **Unit tests** for each policy and the registry; boundary tests with `@ParameterizedTest`.
 - **Integration tests** (`*IT`, failsafe) with Testcontainers PostgreSQL: both endpoints end to end, the persistence adapter, and the contract snapshot test. No mocks for what an integration test is meant to validate.
 - **Test style**: names state the behaviour (`premiumPlan_doesNotEarnInterest_upTo45Days`); given/when/then structure; assertions on exact values (balances compared as `BigDecimal` or exact `double`); no assertion-free or tautological tests.
