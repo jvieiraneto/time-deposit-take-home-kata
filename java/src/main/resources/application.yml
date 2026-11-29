@@ -1,5 +1,7 @@
 spring:
   jpa:
+    # The adapter loads deposits and withdrawals in one query, so nothing loads lazily while rendering JSON.
+    open-in-view: false
     hibernate:
       # Flyway owns the schema; Hibernate only checks the entities against it at startup.
       ddl-auto: validate

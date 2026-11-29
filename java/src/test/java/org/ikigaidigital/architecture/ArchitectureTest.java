@@ -3,6 +3,8 @@ package org.ikigaidigital.architecture;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -32,6 +34,23 @@ class ArchitectureTest {
                                 // @Transactional, with the enums of its attributes
                                 "org.springframework.transaction.annotation..")
                                 .or(belongToAnyOf(TimeDeposit.class, TimeDepositCalculator.class)))
+                .check(PRODUCTION_CLASSES);
+    }
+
+    @Test
+    void adapters_doNotDependOnEachOther() {
+        slices().matching("org.ikigaidigital.adapter.*.(*)..")
+                .should().notDependOnEachOther()
+                .check(PRODUCTION_CLASSES);
+    }
+
+    @Test
+    void webAdapter_usesOnlyTheInputPorts() {
+        noClasses().that().resideInAPackage("org.ikigaidigital.adapter.in..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "org.ikigaidigital.domain.port.out..",
+                        "org.ikigaidigital.application..",
+                        "org.ikigaidigital.infrastructure..")
                 .check(PRODUCTION_CLASSES);
     }
 
