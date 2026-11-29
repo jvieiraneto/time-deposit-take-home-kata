@@ -8,7 +8,7 @@ Delivery phases, in order. Each phase is planned and executed in small, test-fir
 | 2 | Build and quality gates | ✅ |
 | 3 | Interest refactor | ✅ |
 | 4 | Persistence | ✅ |
-| 5 | API | 🔲 |
+| 5 | API | ✅ |
 | 6 | CI and delivery | 🔲 |
 
 ## 1. Safety net
@@ -42,11 +42,11 @@ Store time deposits and withdrawals in PostgreSQL.
 
 ## 5. API
 Expose exactly two endpoints: retrieve all time deposits, and update all balances.
-- Use case ports and application services (the update runs in one transaction, converting `BigDecimal` to the legacy `Double` and back in one place).
-- ArchUnit: the application depends only on the domain and the legacy classes; adapters independent of each other.
-- Controllers and response records documented with springdoc; the contract committed as `docs/openapi.yaml`, guarded by a snapshot test.
-- End-to-end integration tests for both endpoints.
-- **Open decisions:** verb, path and response of the update endpoint; pagination of the GET; JSON shape of `withdrawals`.
+- Use case ports and one `@Service` per use case (the update runs in one transaction, converting `BigDecimal` to the legacy `Double` and back in one place); the legacy calculator is a bean declared in `infrastructure.config`.
+- ArchUnit: the application depends only on the domain, the legacy classes and Spring's stereotype and transaction annotations; adapters independent of each other; the web adapter uses only the input ports.
+- Controller and response records documented with springdoc; the contract committed as `docs/openapi.yaml`, guarded by a snapshot test.
+- End-to-end integration tests for both endpoints over real HTTP and PostgreSQL.
+- **Decisions:** `GET /time-deposits` returns every deposit as a JSON array, not paginated (the README asks for all of them); `POST /time-deposits/balance-updates` answers 204, POST because each call applies another month; withdrawals are `{id, amount, date}` with ISO dates.
 - **Done when:** both endpoints work end to end from Swagger UI and the contract test passes.
 
 ## 6. CI and delivery
