@@ -39,7 +39,7 @@ Base package `org.ikigaidigital`.
 - `domain.port.in`: use case interfaces. `domain.port.out`: repository interfaces.
 - `application.service`: implements `domain.port.in` using `domain.port.out`.
 - `adapter.in.web`: controllers and request/response records; they call `domain.port.in` only.
-- `adapter.out.persistence`: JPA entities, Spring Data repositories and the adapters implementing `domain.port.out`.
+- `adapter.out.persistence`: the adapters implementing `domain.port.out` (Spring components) and their Spring Data repositories, package-private; `entity` holds the JPA entities and `mapper` the entity-to-domain conversion. Those two are public only because Java has no sub-package visibility; ArchUnit keeps them inside the adapter.
 - `infrastructure.config`: Spring bean wiring.
 
 Dependency rules, enforced by ArchUnit tests:

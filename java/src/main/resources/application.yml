@@ -1,0 +1,10 @@
+spring:
+  jpa:
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks the entities against it at startup.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          # Updating every balance sends the UPDATE statements in batches, not one round trip each.
+          batch_size: 50
